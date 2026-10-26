@@ -20,32 +20,9 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from scripts.baroque_corpus_etl.load.extract_metadata import (
     infer_form_tag,
     infer_instrument_family,
-    parse_bwv_from_filename,
     parse_movement_from_filename,
     extract_metadata,
-    _fetch_existing_metadata_ids,
 )
-
-
-# =============================================================================
-# parse_bwv_from_filename
-# =============================================================================
-
-class TestParseBwvFromFilename:
-    def test_standard_uppercase(self):
-        assert parse_bwv_from_filename("bach_BWV988.mid") == "988"
-
-    def test_standard_lowercase(self):
-        assert parse_bwv_from_filename("bwv1007_prelude.mid") == "1007"
-
-    def test_with_underscore_separator(self):
-        assert parse_bwv_from_filename("bwv_525.mid") == "525"
-
-    def test_no_bwv_returns_none(self):
-        assert parse_bwv_from_filename("riemenschneider001.krn") is None
-
-    def test_embedded_in_longer_name(self):
-        assert parse_bwv_from_filename("my_bach_BWV806_allemande.mid") == "806"
 
 
 # =============================================================================
@@ -245,24 +222,3 @@ class TestExtractMetadataFallback:
             )
 
         assert result["form_tag"] == "prelude"
-
-
-# =============================================================================
-# _fetch_existing_metadata_ids
-# =============================================================================
-
-class TestFetchExistingMetadataIds:
-    def test_returns_set_of_ids(self):
-        mock_client = MagicMock()
-        mock_client.table.return_value.select.return_value.execute.return_value.data = [
-            {"id": "uuid-1"},
-            {"id": "uuid-2"},
-        ]
-        result = _fetch_existing_metadata_ids(mock_client)
-        assert result == {"uuid-1", "uuid-2"}
-
-    def test_empty_table_returns_empty_set(self):
-        mock_client = MagicMock()
-        mock_client.table.return_value.select.return_value.execute.return_value.data = []
-        result = _fetch_existing_metadata_ids(mock_client)
-        assert result == set()

@@ -73,6 +73,7 @@ _MOVEMENT_KEYWORDS = {
     "minuet", "bourree", "gavotte", "aria", "fugue", "invention",
     "sinfonia", "toccata", "fantasia", "chaconne", "passacaglia",
     "overture", "rondo", "march", "polonaise", "variation", "canon",
+    "ricercar",
 }
 
 def parse_movement_from_filename(filename: str) -> str | None:
@@ -83,16 +84,96 @@ def parse_movement_from_filename(filename: str) -> str | None:
     return None
 
 def infer_form_tag(collection: str, movement_name: str | None, filename: str) -> str | None:
-    fixed = {"chorales": "chorale", "organ": "organ_work", "sacred": "sacred_work"}
-    if collection in fixed: return fixed[collection]
-    if collection == "inventions": return "sinfonia" if "sinfonia" in filename.lower() else "invention"
-    return collection.rstrip('s') + "_work" if collection in ["keyboard", "orchestral", "solo_instruments"] else None
+    """Infiere la etiqueta de forma a partir de colección y movimiento.
+
+    Args:
+        collection: Nombre de la colección en Silver (p. ej. "chorales").
+        movement_name: Movimiento ya parseado, o None.
+        filename: Nombre de archivo, para heurísticas adicionales.
+
+    Returns:
+        Etiqueta de forma, o None si la colección no es reconocida.
+    """
+    fixed: dict[str, str] = {
+        "chorales": "chorale",
+        "organ": "organ_work",
+        "sacred": "sacred_work",
+    }
+    if collection in fixed:
+        return fixed[collection]
+
+    if collection == "inventions":
+        return "sinfonia" if "sinfonia" in filename.lower() else "invention"
+
+    # Etiquetas dirigidas por el nombre del movimiento
+    if movement_name:
+        mv = movement_name.lower()
+        if mv == "fugue":
+            return "fugue"
+        if mv in {"prelude", "toccata", "fantasia"}:
+            return "prelude"
+        if mv in {"allemande", "courante", "sarabande", "gigue",
+                  "menuet", "minuet", "bourree", "gavotte"}:
+            return "suite_movement"
+        if mv in {"aria", "variation"}:
+            return "aria_variation"
+        if mv in {"canon", "ricercar"}:
+            return "contrapuntal"
+
+    if collection == "orchestral":
+        fn_lower = filename.lower()
+        if "fugue" in fn_lower:
+            return "fugue"
+        if "canon" in fn_lower:
+            return "canon"
+        return "orchestral_work"
+
+    if collection == "keyboard":
+        return "keyboard_work"
+    if collection == "solo_instruments":
+        return "solo_work"
+
+    return None
 
 def infer_instrument_family(collection: str, subcollection: str | None) -> str:
-    simple_map = {"chorales": "choir", "inventions": "keyboard", "keyboard": "keyboard", "organ": "organ", "sacred": "mixed"}
-    if collection in simple_map: return simple_map[collection]
-    if "cello" in (subcollection or "").lower(): return "strings"
-    return "mixed" if collection == "orchestral" else "solo"
+    """Mapea colección/subcolección a familia instrumental.
+
+    Args:
+        collection: Nombre de la colección en Silver.
+        subcollection: Subcolección opcional.
+
+    Returns:
+        Familia instrumental (nunca None).
+    """
+    simple_map: dict[str, str] = {
+        "chorales": "choir",
+        "inventions": "keyboard",
+        "keyboard": "keyboard",
+        "organ": "organ",
+        "sacred": "mixed",
+    }
+    if collection in simple_map:
+        return simple_map[collection]
+
+    if collection == "solo_instruments":
+        sub = (subcollection or "").lower()
+        if "cello" in sub:
+            return "strings"
+        if "violin" in sub or "partita" in sub or "sonata" in sub:
+            return "strings"
+        if "flute" in sub:
+            return "woodwinds"
+        if "lute" in sub:
+            return "plucked"
+        return "solo"
+
+    if collection == "orchestral":
+        sub = (subcollection or "").lower()
+        if "art_of_fugue" in sub:
+            return "keyboard"
+        return "mixed"
+
+    return "unknown"
 
 # ---------------------------------------------------------------------------
 # music21 extraction (Robust Version)
@@ -135,6 +216,19 @@ def _extract_with_music21(abs_path: Path) -> dict[str, Any]:
     except:
         duration_seconds = 0.0
 
+    # ── Volcado de metadatos crudos ──────────────────────────────────────────
+    raw: dict[str, Any] = {}
+    try:
+        md = score.metadata
+        if md:
+            raw = {
+                "title": md.title,
+                "composer": md.composer,
+                "date": str(md.date) if md.date else None,
+            }
+    except Exception:
+        pass
+
     return {
         "key_signature": key_sig,
         "key_mode": key_mode,
@@ -142,7 +236,8 @@ def _extract_with_music21(abs_path: Path) -> dict[str, Any]:
         "num_measures": len(score.parts[0].getElementsByClass("Measure")) if score.parts else None,
         "num_voices": len(score.parts),
         "duration_seconds": duration_seconds,
-        "extraction_method": "music21"
+        "raw_metadata": raw or None,
+        "extraction_method": "music21",
     }
 
 # ---------------------------------------------------------------------------
@@ -150,19 +245,36 @@ def _extract_with_music21(abs_path: Path) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 def extract_metadata(abs_path: Path, silver_path: str, collection: str, subcollection: str | None) -> dict[str, Any]:
-    m21_result = {}
+    """Extrae metadatos de un archivo del corpus (music21 + fallback por nombre).
+
+    Returns:
+        Dict con las 10 claves de corpus_metadata, SIEMPRE las mismas.
+        El contrato de claves fijas es deliberado: con `{**m21_result, ...}` un
+        fallo de music21 producía un dict parcial, y el upsert dejaba las
+        columnas ausentes con su valor viejo en vez de ponerlas en NULL.
+    """
+    m21_result: dict[str, Any] = {}
+    m21_succeeded = False
+
     if MUSIC21_AVAILABLE:
         try:
             m21_result = _extract_with_music21(abs_path)
+            m21_succeeded = True
         except Exception as exc:
             log.warning(f"music21 failed for {silver_path}: {exc}")
 
     mv_name = parse_movement_from_filename(abs_path.name)
     return {
-        **m21_result,
+        "key_signature":     m21_result.get("key_signature"),
+        "key_mode":          m21_result.get("key_mode"),
+        "time_signature":    m21_result.get("time_signature"),
+        "num_measures":      m21_result.get("num_measures"),
+        "num_voices":        m21_result.get("num_voices"),
+        "duration_seconds":  m21_result.get("duration_seconds"),
+        "raw_metadata":      m21_result.get("raw_metadata"),
         "instrument_family": infer_instrument_family(collection, subcollection),
-        "form_tag": infer_form_tag(collection, mv_name, abs_path.name),
-        "extraction_method": "music21" if m21_result else "filename_parsing"
+        "form_tag":          infer_form_tag(collection, mv_name, abs_path.name),
+        "extraction_method": "music21" if m21_succeeded else "filename_parsing",
     }
 
 # ---------------------------------------------------------------------------

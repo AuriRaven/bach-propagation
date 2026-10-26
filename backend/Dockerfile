@@ -1,4 +1,4 @@
-FROM python:3.11-slim
+FROM python:3.12-slim
 
 # Instalamos uv
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
@@ -20,7 +20,8 @@ WORKDIR /app
 COPY --chown=user pyproject.toml uv.lock ./
 
 # Instalamos dependencias
-RUN uv sync --frozen --no-install-project --all-extras
+# --locked falla si uv.lock quedó desfasado; --no-dev deja fuera pytest y ruff
+RUN uv sync --locked --no-install-project --no-dev
 
 # Copiamos el resto del código
 COPY --chown=user . .

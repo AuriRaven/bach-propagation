@@ -3,7 +3,7 @@ name = "bach-propagation"
 version = "0.1.0"
 description = "Musical analysis and generative synthesis based on J.S. Bach"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.109.0",
     "uvicorn[standard]>=0.27.0",
@@ -25,12 +25,6 @@ dependencies = [
     "plotly>=6.7.0",
     "cufflinks>=0.17.3",
     "nbformat>=5.10.4",
-]
-
-[project.optional-dependencies]
-dev = [
-    "pytest>=8.0",
-    "pytest-cov",
 ]
 
 [tool.pytest.ini_options]

@@ -38,7 +38,7 @@ share/
 
 # --- Paquetes y Gestores (uv / poetry) ---
 .uv/
-.python-version
+# .python-version SÍ se versiona: es lo que fija el intérprete para uv
 # Nota: uv.lock SI se debe versionar, pero .uv no.
 
 # --- Variables Sensibles ---

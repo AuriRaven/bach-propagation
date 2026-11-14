@@ -9,7 +9,7 @@ COPY package.json pnpm-lock.yaml* ./
 RUN corepack enable && corepack prepare pnpm@latest --activate
 RUN pnpm install
 
-# Copiar el resto del código
+# Copy the rest of the source
 COPY . .
 
 EXPOSE 3000

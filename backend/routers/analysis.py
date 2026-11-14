@@ -309,7 +309,6 @@ def _run_harmonic_analysis(
     with .events: List[MusicalEvent]. If your ScoreLoader uses a different
     signature, adjust the import below.
     """
-    from fractions import Fraction
 
     import music21 as m21
 
@@ -499,7 +498,6 @@ def _score_from_music21(path: str):
     Converts music21 events → MusicalEvent list → Score.
     """
     import music21 as m21
-    from fractions import Fraction
 
     try:
         from src.core.data_structures import MusicalEvent, Score, TimeSignature

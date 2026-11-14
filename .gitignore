@@ -38,8 +38,8 @@ share/
 
 # --- Paquetes y Gestores (uv / poetry) ---
 .uv/
-# .python-version SÍ se versiona: es lo que fija el intérprete para uv
-# Nota: uv.lock SI se debe versionar, pero .uv no.
+# .python-version IS versioned: it pins the interpreter uv uses
+# Note: uv.lock IS versioned, .uv is not.
 
 # --- Variables Sensibles ---
 .env
@@ -47,7 +47,7 @@ share/
 !.env.example
 
 # --- Datos Musicales y Resultados (Evita los 350 cambios) ---
-# Ignoramos carpetas de datos pesados específicamente
+# Ignore heavy data folders specifically
 backend/data/
 backend/results/
 backend/outputs/
@@ -68,18 +68,18 @@ backend/logs/
 *.mxl
 *.json
 
-# --- EXCEPCIONES CRÍTICAS (No ignorar código) ---
-# No ignores la carpeta de lógica aunque se llame data
+# --- CRITICAL EXCEPTIONS (never ignore source) ---
+# Do not ignore the logic folder even though it is called data
 !backend/src/data/
-# No ignores los archivos Python dentro de esa carpeta
+# Do not ignore the Python files inside that folder
 !backend/src/data/*.py
 
-# Excepción para archivos de configuración JSON
+# Exception for JSON configuration files
 !**/package.json
 !**/tsconfig.json
 !**/pyproject.toml
 
-# Permitir la carpeta lib del frontend
+# Allow the frontend lib folder
 !frontend/lib/
 !frontend/lib/*.ts
 

@@ -21,7 +21,7 @@ import io
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 import torch
 import torch.nn.functional as F
@@ -31,6 +31,9 @@ from src.data.harmonic_encoder import HarmonicVocabulary, PAD, BOS, EOS, UNK, CA
 from src.grammar.rules import BaroqueGrammar
 from src.grammar.validator import GrammarReport, GrammarValidator
 from src.models.music_transformer import MusicTransformer
+
+if TYPE_CHECKING:  # music21 is imported lazily inside methods
+    import music21 as m21
 
 
 # ---------------------------------------------------------------------------

@@ -36,3 +36,15 @@ dev = [
     "pytest>=9.0.2",
     "pytest-cov>=7.0.0",
 ]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+exclude = [".venv", "data", "checkpoints", "results", "reports", "notebooks"]
+
+[tool.ruff.lint]
+# Blocking gate: rules that catch real defects, green as of 2026-11-14.
+# The wider set (I, UP, SIM, RUF, the rest of E and F) runs advisory in CI
+# while the existing backlog is cleared -- a gate that is red on day one
+# gets ignored within a week.
+select = ["E9", "F821", "F811", "F822", "E722"]

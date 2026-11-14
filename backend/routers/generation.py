@@ -20,10 +20,13 @@ import asyncio
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
+
+if TYPE_CHECKING:  # runtime import would pull torch into the request path
+    from src.models.generator import GeneratedSequence, MusicGenerator
 
 import logging
 

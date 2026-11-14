@@ -20,11 +20,16 @@ import json
 import math
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
+
+if TYPE_CHECKING:  # runtime imports would be circular
+    from src.data.transformer_dataset import HarmonicSequenceDataset
+    from src.models.generator import MusicGenerator
+    from src.models.music_transformer import MusicTransformer
 
 
 @dataclass

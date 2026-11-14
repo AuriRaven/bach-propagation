@@ -43,7 +43,6 @@ class TestSourceDetector:
 
 
 # tests/etl/test_filename_decoder.py
-import pytest
 from scripts.baroque_corpus_etl.transform.filename_decoder import (
     decode_filename, decode_kernscores, decode_kunstderfuge_js,
     decode_kunstderfuge_contrast, is_corrupted_filename,

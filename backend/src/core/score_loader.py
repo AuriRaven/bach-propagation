@@ -353,7 +353,7 @@ class ScoreLoader:
                 measure_num = measure.number
             else:
                 measure_num = 1
-        except:
+        except Exception:
             measure_num = 1
         
         # Calculate beat position within measure
@@ -372,7 +372,7 @@ class ScoreLoader:
                     time_sig.denominator
                 )
                 beat_pos = Fraction(element.offset) % measure_length
-        except:
+        except Exception:
             beat_pos = Fraction(0)
         
         return measure_num, beat_pos

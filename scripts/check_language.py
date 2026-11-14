@@ -17,7 +17,10 @@ Usage:
     python scripts/check_language.py --path src # restrict to a subtree
 
 Suppress a false positive (a proper noun, a quotation) with a trailing
-`# noqa: lang` comment on the offending line.
+`# lang-ok` comment on the offending line.
+
+The marker is deliberately not `# noqa: lang`: ruff parses any `# noqa:` it
+sees and would warn about an unknown rule code.
 """
 from __future__ import annotations
 
@@ -52,7 +55,7 @@ STOPWORDS = re.compile(
     re.IGNORECASE,
 )
 
-SUPPRESS = re.compile(r"#\s*noqa:\s*lang\b")
+SUPPRESS = re.compile(r"#\s*lang-ok\b")
 
 
 def looks_spanish(line: str) -> bool:
@@ -117,7 +120,7 @@ def main() -> int:
             print(f"  {count:3d}  {path.relative_to(ROOT)}")
         print("\nRun with --list to see each line.")
     print("\nCode files must be English. See 90-meta/code-conventions.md.")
-    print("Suppress a false positive with a trailing `# noqa: lang`.")
+    print("Suppress a false positive with a trailing `# lang-ok`.")
     return 1
 
 

@@ -1,0 +1,47 @@
+name: kb-anchors
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+  # Fired by the knowledge base after a merge, so anchors are re-checked
+  # against its new state rather than only when this repo changes.
+  repository_dispatch:
+    types: [kb-updated]
+
+concurrency:
+  group: kb-anchors-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  anchors:
+    name: KB anchors resolve
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code repo
+        uses: actions/checkout@v4
+        with:
+          path: bach-propagation
+
+      # Without the knowledge base the checker reports and exits 0, so a
+      # missing token degrades to "not verified" rather than a red PR.
+      - name: Checkout knowledge base
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: AuriRaven/bach-propagation-kb
+          path: bach-propagation-kb
+          token: ${{ secrets.SIBLING_REPO_TOKEN }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check anchors
+        working-directory: bach-propagation
+        run: python scripts/check_kb_anchors.py --list

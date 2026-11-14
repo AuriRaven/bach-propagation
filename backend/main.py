@@ -1,5 +1,5 @@
 from contextlib import asynccontextmanager
-import os # Añadido para manejar variables de entorno dinámicamente
+import os  # Added to handle environment variables dynamically
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -16,13 +16,13 @@ from routers.generation import generation_router, load_generator
 async def lifespan(app: FastAPI):
     """
     Application lifespan — load the music generator once at startup.
-    NOTA: En Vercel (Serverless), esto se ejecutará en cada 'cold start'.
-    Si el modelo es muy pesado, considera cargarlo bajo demanda (Lazy Load).
+    NOTE: on Vercel (serverless) this runs on every cold start. If the model
+    grows heavy, consider loading it lazily instead.
     """
     try:
         await load_generator()
     except Exception as e:
-        print(f"Error cargando el generador: {e}")
+        print(f"Error loading the generator: {e}")
     yield
 
 app = FastAPI(
@@ -30,13 +30,13 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# --- CAMBIO EN CORS ---
-# Obtenemos la URL de producción desde una variable de entorno o usamos localhost por defecto
+# --- CORS ---
+# Read the production URL from an environment variable, defaulting to localhost
 frontend_url = os.getenv("FRONTEND_URL", "http://localhost:3000")
 
 app.add_middleware(
     CORSMiddleware,
-    # Permitimos tanto local como la URL de producción (o "*" para pruebas)
+    # Allow both localhost and the production URL (use "*" for throwaway testing)
     allow_origins=[frontend_url, "http://localhost:3000"], 
     allow_credentials=True,
     allow_methods=["*"],
@@ -54,7 +54,7 @@ def health_check():
 
 @app.get("/")
 def read_root():
-    # Útil para verificar que el despliegue fue exitoso desde el navegador
+    # Handy for confirming a successful deploy straight from the browser
     return {
         "status": "online",
         "project": "Bach Propagation",

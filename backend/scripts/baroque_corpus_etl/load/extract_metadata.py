@@ -25,7 +25,6 @@ from tqdm import tqdm
 # music21 import — optional so tests can mock it cleanly
 try:
     from music21 import converter
-    from music21 import key as m21key
     MUSIC21_AVAILABLE = True
 except ImportError:
     MUSIC21_AVAILABLE = False
@@ -84,15 +83,15 @@ def parse_movement_from_filename(filename: str) -> str | None:
     return None
 
 def infer_form_tag(collection: str, movement_name: str | None, filename: str) -> str | None:
-    """Infiere la etiqueta de forma a partir de colección y movimiento.
+    """Infer the form tag from collection and movement context.
 
     Args:
-        collection: Nombre de la colección en Silver (p. ej. "chorales").
-        movement_name: Movimiento ya parseado, o None.
-        filename: Nombre de archivo, para heurísticas adicionales.
+        collection: Silver collection name (e.g. "chorales").
+        movement_name: Parsed movement name, or None.
+        filename: Bare filename, for additional heuristics.
 
     Returns:
-        Etiqueta de forma, o None si la colección no es reconocida.
+        Form tag string, or None if the collection is not recognised.
     """
     fixed: dict[str, str] = {
         "chorales": "chorale",
@@ -105,7 +104,7 @@ def infer_form_tag(collection: str, movement_name: str | None, filename: str) ->
     if collection == "inventions":
         return "sinfonia" if "sinfonia" in filename.lower() else "invention"
 
-    # Etiquetas dirigidas por el nombre del movimiento
+    # Movement-name driven tags
     if movement_name:
         mv = movement_name.lower()
         if mv == "fugue":
@@ -136,14 +135,14 @@ def infer_form_tag(collection: str, movement_name: str | None, filename: str) ->
     return None
 
 def infer_instrument_family(collection: str, subcollection: str | None) -> str:
-    """Mapea colección/subcolección a familia instrumental.
+    """Map collection/subcollection to an instrument family.
 
     Args:
-        collection: Nombre de la colección en Silver.
-        subcollection: Subcolección opcional.
+        collection: Silver collection name.
+        subcollection: Optional subcollection name.
 
     Returns:
-        Familia instrumental (nunca None).
+        Instrument family string (never None).
     """
     simple_map: dict[str, str] = {
         "chorales": "choir",
@@ -188,35 +187,39 @@ def _extract_with_music21(abs_path: Path) -> dict[str, Any]:
         detected = score.analyze("key")
         if detected.correlationCoefficient >= KEY_CONFIDENCE_THRESHOLD:
             key_sig, key_mode = f"{detected.tonic.name} {detected.mode}", detected.mode
-    except: pass
+    except Exception:
+        pass
 
     # ── Time Signature ───────────────────────────────────────────────────────
     time_sig = None
     try:
         ts = score.flatten().getElementsByClass("TimeSignature")
-        if ts: time_sig = f"{ts[0].numerator}/{ts[0].denominator}"
-    except: pass
+        if ts:
+            time_sig = f"{ts[0].numerator}/{ts[0].denominator}"
+    except Exception:
+        pass
 
     # ── Duration (Ultra-Robust Fix) ──────────────────────────────────────────
     duration_seconds = None
     try:
         total_ql = float(score.duration.quarterLength)
         if total_ql > 0:
-            # Intento 1: ¿Tiene marcas de tempo reales?
+            # Attempt 1: does the score carry real tempo marks?
             try:
                 secs = score.seconds
                 if secs and secs > 0:
                     duration_seconds = round(float(secs), 2)
-            except: pass
+            except Exception:
+                pass
 
-            # Intento 2 (Fallback): Si falla o no hay tempo, asumimos 120 BPM
+            # Attempt 2 (fallback): no tempo or it failed, so assume 120 BPM
             if duration_seconds is None or duration_seconds == 0:
-                # Duración = total_ql * (60s / 120bpm) -> total_ql / 2
+                # duration = total_ql * (60s / 120bpm) -> total_ql / 2
                 duration_seconds = round(total_ql * 0.5, 2)
-    except:
+    except Exception:
         duration_seconds = 0.0
 
-    # ── Volcado de metadatos crudos ──────────────────────────────────────────
+    # -- Raw metadata dump ---------------------------------------------------
     raw: dict[str, Any] = {}
     try:
         md = score.metadata
@@ -245,13 +248,13 @@ def _extract_with_music21(abs_path: Path) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 def extract_metadata(abs_path: Path, silver_path: str, collection: str, subcollection: str | None) -> dict[str, Any]:
-    """Extrae metadatos de un archivo del corpus (music21 + fallback por nombre).
+    """Extract metadata for one corpus file (music21 + filename fallback).
 
     Returns:
-        Dict con las 10 claves de corpus_metadata, SIEMPRE las mismas.
-        El contrato de claves fijas es deliberado: con `{**m21_result, ...}` un
-        fallo de music21 producía un dict parcial, y el upsert dejaba las
-        columnas ausentes con su valor viejo en vez de ponerlas en NULL.
+        Dict carrying the 10 corpus_metadata keys, ALWAYS the same ones.
+        The fixed-key contract is deliberate: with `{**m21_result, ...}` a
+        music21 failure produced a partial dict, and the upsert then left the
+        missing columns holding their old values instead of setting NULL.
     """
     m21_result: dict[str, Any] = {}
     m21_succeeded = False
@@ -282,7 +285,7 @@ def extract_metadata(abs_path: Path, silver_path: str, collection: str, subcolle
 # ---------------------------------------------------------------------------
 
 def _fetch_target_rows(client: Client, filter_collection: str | None, limit: int | None) -> list[dict]:
-    # Quitamos filtros de estado para permitir re-procesar (Update/Upsert)
+    # No status filter, so rows can be reprocessed (update/upsert)
     query = client.table("corpus_files").select("id, silver_path, filename, file_format, collection, subcollection")
     if filter_collection:
         query = query.eq("collection", filter_collection)
@@ -329,7 +332,10 @@ def run_extraction(silver_root: Path, execute: bool, filter_collection: str | No
             log.error(f"FAILED: {row['silver_path']} — {exc}")
             _mark_failed(client, row["id"], str(exc))
 
-    log.info(f"Complete. Extracted: {stats['extracted']}, Failed: {stats['failed']}")
+    log.info(
+        f"Complete. Extracted: {stats['extracted']}, "
+        f"Failed: {stats['failed']}, Skipped: {stats['skipped']}"
+    )
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

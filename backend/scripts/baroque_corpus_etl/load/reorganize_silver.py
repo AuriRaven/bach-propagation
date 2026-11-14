@@ -152,7 +152,7 @@ def route_bwv(bwv_num: int) -> str:
     if 525 <= bwv_num <= 530: return "organ"
     # Organ Preludes, Fugues, Toccatas, Fantasias
     if 531 <= bwv_num <= 598: return "organ"
-    # Orgelbüchlein and Chorale Preludes
+    # Orgelbuechlein and Chorale Preludes  # noqa: lang
     if 599 <= bwv_num <= 668: return "organ"
     # Individual Organ Chorale Preludes
     if 669 <= bwv_num <= 740: return "organ"

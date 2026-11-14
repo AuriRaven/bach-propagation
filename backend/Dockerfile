@@ -1,33 +1,33 @@
 FROM python:3.12-slim
 
-# Instalamos uv
+# Install uv
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
 
 ENV UV_LINK_MODE=copy \
     UV_COMPILE_BYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    # IMPORTANTE: Hugging Face necesita permisos de escritura en ciertas carpetas
+    # IMPORTANT: Hugging Face needs write permission on certain folders
     UV_PROJECT_ENVIRONMENT=/app/.venv \
     HOME=/home/user \
     PATH="/home/user/.local/bin:$PATH"
 
-# Creamos un usuario no-root (buena práctica en Hugging Face)
+# Create a non-root user (good practice on Hugging Face)
 RUN useradd -m -u 1000 user
 USER user
 WORKDIR /app
 
-# Copiar archivos de dependencias
+# Copy dependency files
 COPY --chown=user pyproject.toml uv.lock ./
 
-# Instalamos dependencias
-# --locked falla si uv.lock quedó desfasado; --no-dev deja fuera pytest y ruff
+# Install dependencies
+# --locked fails if uv.lock is stale; --no-dev keeps pytest and ruff out
 RUN uv sync --locked --no-install-project --no-dev
 
-# Copiamos el resto del código
+# Copy the rest of the source
 COPY --chown=user . .
 
-# El puerto DEBE ser 7860 para Hugging Face
+# The port MUST be 7860 for Hugging Face
 EXPOSE 7860
 
-# Comando sin --reload y apuntando al puerto correcto
+# Command without --reload, pointing at the right port
 CMD ["uv", "run", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "7860"]

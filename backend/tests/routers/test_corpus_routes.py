@@ -47,6 +47,7 @@ def make_mock_supabase(rows=None, single_row=None, count=None):
     chain = MagicMock()
     chain.execute.return_value = MagicMock(data=rows, count=count or len(rows))
     chain.eq.return_value      = chain
+    chain.in_.return_value     = chain
     chain.ilike.return_value   = chain
     chain.range.return_value   = chain
     chain.order.return_value   = chain

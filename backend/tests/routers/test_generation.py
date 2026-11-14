@@ -69,10 +69,25 @@ _FAKE_XML = b'<?xml version="1.0"?><score-partwise version="3.1"><part id="P1"><
 _FAKE_XML_B64 = base64.b64encode(_FAKE_XML).decode("utf-8")
 
 
+def _write_fake_musicxml(fmt, fp=None, **kwargs):
+    """Mimic score.write("musicxml", fp=...): leave real MusicXML at fp."""
+    with open(fp, "wb") as f:
+        f.write(_FAKE_XML)
+    return fp
+
+
 def _make_mock_generator():
     gen = MagicMock()
     gen.generate.return_value = _make_seq()
+    # The route no longer calls generate_musicxml; kept because the real
+    # generator still exposes it and tests/models/test_generator.py covers it.
     gen.generate_musicxml.return_value = _FAKE_XML_B64
+    # Real path: _encode_sequence_to_musicxml -> decode_to_music21(...).write(...)
+    # Without this stub, write() on a MagicMock writes nothing and the temp
+    # file reads back empty -> musicxml_b64 == "".
+    score = MagicMock()
+    score.write.side_effect = _write_fake_musicxml
+    gen.decode_to_music21.return_value = score
     return gen
 
 

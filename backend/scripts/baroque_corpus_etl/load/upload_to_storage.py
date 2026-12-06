@@ -211,7 +211,8 @@ def upload_file_atomic(
     abs_path: Path,
     silver_path: str,
     execute: bool = False,
-    supabase_url: str = "",
+    *,
+    supabase_url: str,
 ) -> dict | None:
     """Upload one file to Storage and insert its corpus_files row atomically.
 

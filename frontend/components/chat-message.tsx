@@ -140,7 +140,7 @@ export function ChatMessage({ msg, onPlayVersion, onRevert }: {
     return (
       <div className="flex justify-end mb-3">
         <div className="max-w-[85%] bg-primary/15 border border-primary/20 rounded-2xl rounded-tr-sm px-4 py-2.5">
-          <p className="text-sm text-foreground leading-relaxed">{msg.content}</p>
+          <p className="font-prose text-sm text-foreground leading-relaxed">{msg.content}</p>
         </div>
       </div>
     )
@@ -151,7 +151,7 @@ export function ChatMessage({ msg, onPlayVersion, onRevert }: {
       <div className="max-w-[92%] space-y-1">
         {/* Bubble */}
         <div className="bg-card border border-border/60 rounded-2xl rounded-tl-sm px-4 py-3">
-          <div className="space-y-1">
+          <div className="font-prose space-y-1">
             {renderContent(msg.content)}
             {msg.isStreaming && <StreamingCursor />}
           </div>
@@ -169,7 +169,7 @@ export function ChatMessage({ msg, onPlayVersion, onRevert }: {
         {/* Timestamp */}
         <div className="flex items-center gap-1 px-1">
           <Clock className="w-2.5 h-2.5 text-muted-foreground/40" />
-          <span className="text-[10px] text-muted-foreground/40" suppressHydrationWarning>
+          <span className="font-mono text-[10px] text-muted-foreground/40" suppressHydrationWarning>
             {msg.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
           </span>
         </div>

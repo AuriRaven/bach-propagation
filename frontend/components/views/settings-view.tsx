@@ -494,7 +494,7 @@ export function SettingsView() {
             }}
           />
         </div>
-        <span className="text-sm text-muted-foreground font-display">
+        <span className="text-sm text-muted-foreground">
           Powered by <span className="text-primary font-semibold">Motif AI</span>
         </span>
       </div>

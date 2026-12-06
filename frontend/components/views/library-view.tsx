@@ -492,8 +492,8 @@ export function LibraryView() {
         )}
       </div>
 
-      <div className="flex justify-between text-sm text-muted-foreground font-display italic px-2">
-        <span>Bach Propagation Engine v2.0</span>
+      <div className="flex justify-between text-sm text-muted-foreground italic px-2">
+        <span>Bach Propagation Engine <span className="font-mono">v2.0</span></span>
         <span>Baroque Corpus Explorer</span>
       </div>
     </div>

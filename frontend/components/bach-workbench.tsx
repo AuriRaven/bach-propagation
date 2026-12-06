@@ -136,7 +136,7 @@ function CopilotPanel({ chat, onPlayVersion, onRevert }: {
   return (
     <div className="flex flex-col flex-1 min-h-0">
       {/* Messages */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto py-2 pr-1 space-y-1 font-prose">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto py-2 pr-1 space-y-1">
         {messages.map((msg) => (
           <ChatMessage key={msg.id} msg={msg}
             onPlayVersion={onPlayVersion}
@@ -619,7 +619,7 @@ export default function BachWorkbench() {
 
           <div className="flex-1" />
 
-          <h2 className="font-display text-xs tracking-widest text-muted-foreground truncate max-w-xs">
+          <h2 className="font-mono text-xs tracking-widest text-muted-foreground truncate max-w-xs">
             {getHeaderTitle()}
           </h2>
 

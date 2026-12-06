@@ -289,9 +289,9 @@ export function CompositionView() {
           New Composition
         </h2>
         <div className="flex-1"><EmptyScore /></div>
-        <div className="flex justify-between text-sm text-muted-foreground mt-8 font-display italic">
-          <span>Bach Propagation Engine v2.0</span>
-          <span>Sheet No. 1</span>
+        <div className="flex justify-between text-sm text-muted-foreground mt-8 italic">
+          <span>Bach Propagation Engine <span className="font-mono">v2.0</span></span>
+          <span>Sheet No. <span className="font-mono">1</span></span>
         </div>
       </div>
     )
@@ -341,12 +341,12 @@ export function CompositionView() {
         <canvas ref={canvasRef} className="block w-full h-full" />
       </div>
 
-      <div className="flex justify-between items-center text-sm text-muted-foreground font-display italic">
-        <span>Bach Propagation Engine v2.0</span>
+      <div className="flex justify-between items-center text-sm text-muted-foreground italic">
+        <span>Bach Propagation Engine <span className="font-mono">v2.0</span></span>
         <div className="flex items-center gap-3">
           <span>
             {notationData.measures.length > 0
-              ? `${notationData.measures.length} measures · ${notationData.key_signature}`
+              ? <><span className="font-mono">{notationData.measures.length}</span> measures · {notationData.key_signature}</>
               : notationData.key_signature}
           </span>
           {activeScore && (

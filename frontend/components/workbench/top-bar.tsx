@@ -72,9 +72,11 @@ export function TopBar({
     <header className="h-16 shrink-0 flex items-center gap-4 pl-2.5 pr-4 rounded-full bg-card border border-border">
       {/* Brand */}
       <div className="w-[232px] shrink-0 flex items-center gap-3">
-        <div className="w-11 h-11 rounded-full overflow-hidden border border-border shrink-0">
+        <div className="w-11 h-11 rounded-full overflow-hidden shrink-0"
+          style={{ border: "1px solid rgba(167, 139, 250, 0.2)" }}>
           <img src="/logo-motif-ai.png" alt="Bach Propagation Logo"
-            className="w-full h-full object-contain" />
+            className="w-full h-full object-contain"
+            style={{ filter: "brightness(1.2) contrast(1.1) drop-shadow(0 0 8px rgba(168, 130, 255, 0.6))" }} />
         </div>
         <div className="min-w-0">
           <h1 className="font-display text-lg font-semibold leading-tight tracking-tight truncate">

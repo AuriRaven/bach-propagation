@@ -65,13 +65,13 @@ export function SettingsView() {
                 : "0 0 8px rgba(239, 68, 68, 0.8), 0 0 16px rgba(239, 68, 68, 0.4)",
             }}
           />
-          <span className="font-mono text-sm" style={{ color: isConnected ? "#22c55e" : "#ef4444" }}>
+          <span className="text-sm" style={{ color: isConnected ? "#22c55e" : "#ef4444" }}>
             {isConnected ? "Connected to FastAPI" : "Backend Offline"}
           </span>
         </div>
         <button
           onClick={() => setIsConnected(!isConnected)}
-          className="text-xs text-muted-foreground hover:text-foreground transition-colors font-mono"
+          className="text-xs text-muted-foreground hover:text-foreground transition-colors"
         >
           [Toggle Demo]
         </button>
@@ -89,8 +89,8 @@ export function SettingsView() {
             <Activity className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <h3 className="font-serif text-lg font-semibold">System Health & AI Observability</h3>
-            <p className="text-xs text-muted-foreground font-mono">Orchestrator Model Monitoring</p>
+            <h3 className="font-display text-lg font-semibold">System Health & AI Observability</h3>
+            <p className="text-xs text-muted-foreground">Orchestrator Model Monitoring</p>
           </div>
         </div>
 
@@ -104,7 +104,7 @@ export function SettingsView() {
             }}
           >
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs text-muted-foreground font-mono uppercase tracking-wider">Inference Latency</span>
+              <span className="text-xs text-muted-foreground uppercase tracking-wider">Inference Latency</span>
               <Zap className="w-4 h-4 text-primary" />
             </div>
             
@@ -146,7 +146,7 @@ export function SettingsView() {
             }}
           >
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs text-muted-foreground font-mono uppercase tracking-wider">VRAM Usage</span>
+              <span className="text-xs text-muted-foreground uppercase tracking-wider">VRAM Usage</span>
               <Cpu className="w-4 h-4 text-primary" />
             </div>
             
@@ -184,7 +184,7 @@ export function SettingsView() {
             }}
           >
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs text-muted-foreground font-mono uppercase tracking-wider">Trust Factor</span>
+              <span className="text-xs text-muted-foreground uppercase tracking-wider">Trust Factor</span>
               <Brain className="w-4 h-4 text-primary" />
             </div>
             
@@ -235,7 +235,7 @@ export function SettingsView() {
         <div className="space-y-4">
           {/* Active Checkpoint */}
           <div>
-            <label className="text-xs text-muted-foreground font-mono uppercase tracking-wider mb-2 block">
+            <label className="text-xs text-muted-foreground uppercase tracking-wider mb-2 block">
               Active Checkpoint
             </label>
             <div 
@@ -254,7 +254,7 @@ export function SettingsView() {
 
           {/* Architecture Info */}
           <div>
-            <label className="text-xs text-muted-foreground font-mono uppercase tracking-wider mb-2 block">
+            <label className="text-xs text-muted-foreground uppercase tracking-wider mb-2 block">
               Architecture Info
             </label>
             <div className="flex gap-3">
@@ -267,7 +267,7 @@ export function SettingsView() {
                   key={item.label}
                   className="px-3 py-2 rounded-lg border border-border/50 bg-background/30"
                 >
-                  <span className="text-xs text-muted-foreground font-mono">{item.label}: </span>
+                  <span className="text-xs text-muted-foreground">{item.label}: </span>
                   <span 
                     className="text-sm font-bold font-mono text-primary"
                     style={{ textShadow: "0 0 6px rgba(168, 130, 255, 0.3)" }}
@@ -293,7 +293,7 @@ export function SettingsView() {
             <Globe className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <h3 className="font-serif text-lg font-semibold">Language & Localization</h3>
+            <h3 className="font-display text-lg font-semibold">Language & Localization</h3>
             <p className="text-xs text-muted-foreground">Set your preferred language</p>
           </div>
         </div>
@@ -324,7 +324,7 @@ export function SettingsView() {
             <Music className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <h3 className="font-serif text-lg font-semibold">Audio & Tuning</h3>
+            <h3 className="font-display text-lg font-semibold">Audio & Tuning</h3>
             <p className="text-xs text-muted-foreground">The Baroque Experience</p>
           </div>
         </div>
@@ -359,7 +359,7 @@ export function SettingsView() {
             </div>
             <div className="ml-36 flex items-start gap-2">
               <Info className="w-4 h-4 text-accent mt-0.5 flex-shrink-0" />
-              <p className="text-xs text-muted-foreground italic leading-relaxed">
+              <p className="text-xs text-muted-foreground font-prose italic leading-relaxed">
                 Baroque tuning sounds approximately a semi-tone lower (e.g., D Minor will sound like C# Minor).
               </p>
             </div>
@@ -394,7 +394,7 @@ export function SettingsView() {
             <Server className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <h3 className="font-serif text-lg font-semibold">AI & Backend Configuration</h3>
+            <h3 className="font-display text-lg font-semibold">AI & Backend Configuration</h3>
             <p className="text-xs text-muted-foreground">Server and model settings</p>
           </div>
         </div>
@@ -443,7 +443,7 @@ export function SettingsView() {
             <Palette className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <h3 className="font-serif text-lg font-semibold">Interface Preferences</h3>
+            <h3 className="font-display text-lg font-semibold">Interface Preferences</h3>
             <p className="text-xs text-muted-foreground">Customize your experience</p>
           </div>
         </div>
@@ -494,7 +494,7 @@ export function SettingsView() {
             }}
           />
         </div>
-        <span className="text-sm text-muted-foreground font-serif">
+        <span className="text-sm text-muted-foreground font-display">
           Powered by <span className="text-primary font-semibold">Motif AI</span>
         </span>
       </div>

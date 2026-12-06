@@ -57,7 +57,7 @@ function Card({ title, subtitle, children }: {
 }) {
   return (
     <div className="bg-card rounded-xl p-6 border border-border" style={{ boxShadow: GLOW }}>
-      <h3 className="font-serif text-lg font-semibold mb-1">{title}</h3>
+      <h3 className="font-display text-lg font-semibold mb-1">{title}</h3>
       {subtitle && <p className="text-xs text-muted-foreground mb-5">{subtitle}</p>}
       {children}
     </div>
@@ -71,8 +71,8 @@ function NoScoreState() {
     <div className="flex flex-col items-center justify-center h-96 gap-4 text-muted-foreground">
       <BookOpen className="w-12 h-12 opacity-20" />
       <div className="text-center">
-        <p className="font-serif text-lg mb-1">No piece loaded</p>
-        <p className="text-sm max-w-xs leading-relaxed">
+        <p className="font-display text-lg mb-1">No piece loaded</p>
+        <p className="font-prose text-sm max-w-xs leading-relaxed">
           Go to the <strong>Library</strong>, select a piece, and click{" "}
           <strong>Load into Workbench</strong>. Then return here to analyse it.
         </p>
@@ -88,8 +88,8 @@ function ReadyState({ title, onAnalyse }: { title: string; onAnalyse: () => void
     <div className="flex flex-col items-center justify-center h-96 gap-5 text-muted-foreground">
       <Music className="w-12 h-12 opacity-30 text-primary" />
       <div className="text-center">
-        <p className="font-serif text-lg text-foreground mb-1">{title}</p>
-        <p className="text-sm max-w-xs leading-relaxed mb-6">
+        <p className="font-display text-lg text-foreground mb-1">{title}</p>
+        <p className="font-prose text-sm max-w-xs leading-relaxed mb-6">
           Run the harmonic analysis engine on this piece. First run takes 30–90 seconds;
           subsequent runs are instant from cache.
         </p>
@@ -110,7 +110,7 @@ function AnalysingState({ title }: { title: string }) {
     <div className="flex flex-col items-center justify-center h-96 gap-4 text-muted-foreground">
       <Loader2 className="w-10 h-10 animate-spin text-primary" />
       <div className="text-center">
-        <p className="font-serif text-lg text-foreground mb-1">Analysing {title}</p>
+        <p className="font-display text-lg text-foreground mb-1">Analysing {title}</p>
         <p className="text-sm">Running key estimation, chord classification and roman numeral analysis…</p>
         <p className="text-xs mt-2 opacity-60">First run: 30–90s · Subsequent runs: &lt;1s from cache</p>
       </div>
@@ -173,7 +173,7 @@ function AnalysisResults({ data, title, onReanalyse, reanalysing }: {
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h3 className="font-serif text-xl font-semibold">{title}</h3>
+          <h3 className="font-display text-xl font-semibold">{title}</h3>
           <p className="text-sm text-muted-foreground mt-0.5">
             Global key:{" "}
             <span className="text-primary font-medium">{keyName}</span>
@@ -282,7 +282,7 @@ function AnalysisResults({ data, title, onReanalyse, reanalysing }: {
                   <h4 className="font-medium text-foreground">{p.name}</h4>
                   <p className="text-xs text-muted-foreground mt-1">{p.detail}</p>
                   <div className="flex items-center gap-2 mt-2">
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-primary/20 text-primary font-medium">
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-primary/20 text-primary font-medium font-mono">
                       {p.occurrences} events
                     </span>
                   </div>
@@ -338,7 +338,7 @@ export function AnalysisView() {
       {/* View header */}
       <div className="flex items-center justify-between mb-2">
         <div>
-          <h2 className="font-serif text-xl font-semibold">Score Analysis</h2>
+          <h2 className="font-display text-xl font-semibold">Score Analysis</h2>
           <p className="text-xs text-muted-foreground mt-0.5">
             Harmonic analysis powered by the Bach Propagation analysis engine
           </p>
@@ -377,7 +377,7 @@ export function AnalysisView() {
         />
       )}
 
-      <div className="flex justify-between text-sm text-muted-foreground font-serif italic px-2">
+      <div className="flex justify-between text-sm text-muted-foreground font-display italic px-2">
         <span>Bach Propagation Engine v2.0</span>
         <span>Harmonic Analysis Report</span>
       </div>

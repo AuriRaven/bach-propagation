@@ -206,7 +206,7 @@ function EmptyScore() {
           <circle key={i} cx={x} cy={y} r="4" fill="currentColor" opacity={0.2 + i * 0.07} />
         ))}
       </svg>
-      <p className="text-sm font-serif italic text-center max-w-xs leading-relaxed">
+      <p className="text-sm font-prose italic text-center max-w-xs leading-relaxed">
         Select a piece from the <strong>Library</strong> and click{" "}
         <strong>Load into Workbench</strong>
       </p>
@@ -285,11 +285,11 @@ export function CompositionView() {
   if (!notationData) {
     return (
       <div className="bg-card rounded-xl p-8 min-h-full border border-border flex flex-col">
-        <h2 className="text-center font-serif text-2xl italic text-foreground/90 mb-8">
+        <h2 className="text-center font-display text-2xl italic text-foreground/90 mb-8">
           New Composition
         </h2>
         <div className="flex-1"><EmptyScore /></div>
-        <div className="flex justify-between text-sm text-muted-foreground mt-8 font-serif italic">
+        <div className="flex justify-between text-sm text-muted-foreground mt-8 font-display italic">
           <span>Bach Propagation Engine v2.0</span>
           <span>Sheet No. 1</span>
         </div>
@@ -309,7 +309,7 @@ export function CompositionView() {
   return (
     <div className="bg-card rounded-xl p-6 min-h-full border border-border flex flex-col gap-4">
       <div className="text-center">
-        <h2 className="font-serif text-2xl italic text-foreground/90">{title}</h2>
+        <h2 className="font-display text-2xl italic text-foreground/90">{title}</h2>
         {subtitle && (
           <p className="text-xs text-muted-foreground font-mono tracking-widest mt-1">
             {subtitle.toUpperCase()}
@@ -317,7 +317,7 @@ export function CompositionView() {
         )}
       </div>
 
-      <div className="flex items-center justify-center gap-6 text-xs text-muted-foreground font-mono select-none">
+      <div className="flex items-center justify-center gap-6 text-xs text-muted-foreground select-none">
         <span className="flex items-center gap-2">
           <span className="inline-block w-3 h-3 rounded-sm" style={{background:"rgba(80,55,140,0.45)"}} />
           Past
@@ -341,7 +341,7 @@ export function CompositionView() {
         <canvas ref={canvasRef} className="block w-full h-full" />
       </div>
 
-      <div className="flex justify-between items-center text-sm text-muted-foreground font-serif italic">
+      <div className="flex justify-between items-center text-sm text-muted-foreground font-display italic">
         <span>Bach Propagation Engine v2.0</span>
         <div className="flex items-center gap-3">
           <span>

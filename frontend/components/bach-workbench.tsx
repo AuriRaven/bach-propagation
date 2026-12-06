@@ -59,7 +59,7 @@ function WorkbenchLoadingOverlay() {
     <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center">
       <div className="flex flex-col items-center gap-3">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="text-sm text-muted-foreground font-mono tracking-widest uppercase">
+        <p className="text-sm text-muted-foreground tracking-widest uppercase">
           Loading Score…
         </p>
       </div>
@@ -136,7 +136,7 @@ function CopilotPanel({ chat, onPlayVersion, onRevert }: {
   return (
     <div className="flex flex-col flex-1 min-h-0">
       {/* Messages */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto py-2 pr-1 space-y-1">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto py-2 pr-1 space-y-1 font-prose">
         {messages.map((msg) => (
           <ChatMessage key={msg.id} msg={msg}
             onPlayVersion={onPlayVersion}
@@ -264,7 +264,7 @@ function ControlsPanel({
               <label className="text-sm font-medium">{label}</label>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] text-muted-foreground font-mono">{hint}</span>
-                <span className="text-sm text-primary font-semibold">{value[0]}%</span>
+                <span className="text-sm text-primary font-semibold font-mono">{value[0]}%</span>
               </div>
             </div>
             <Slider value={value as number[]} onValueChange={set} max={100} step={1}
@@ -278,14 +278,14 @@ function ControlsPanel({
         <div className="bg-card rounded-lg p-4 border border-accent/40 mb-6">
           <div className="flex items-center gap-2 mb-3">
             <Sparkles className="w-4 h-4 text-accent" />
-            <span className="text-sm font-semibold text-accent uppercase tracking-wider">
+            <span className="font-display text-sm font-semibold text-accent uppercase tracking-wider">
               Generation Result
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2 text-sm">
             <div>
               <span className="text-muted-foreground">Tonal score</span>
-              <p className="font-semibold text-foreground">{lastResult.tonal_score.toFixed(2)}</p>
+              <p className="font-semibold font-mono text-foreground">{lastResult.tonal_score.toFixed(2)}</p>
             </div>
             <div>
               <span className="text-muted-foreground">Grammar</span>
@@ -295,11 +295,11 @@ function ControlsPanel({
             </div>
             <div>
               <span className="text-muted-foreground">Forbidden rate</span>
-              <p className="font-semibold text-foreground">{lastResult.forbidden_rate.toFixed(4)}</p>
+              <p className="font-semibold font-mono text-foreground">{lastResult.forbidden_rate.toFixed(4)}</p>
             </div>
             <div>
               <span className="text-muted-foreground">Time</span>
-              <p className="font-semibold text-foreground">{(lastResult.generation_time_ms / 1000).toFixed(1)}s</p>
+              <p className="font-semibold font-mono text-foreground">{(lastResult.generation_time_ms / 1000).toFixed(1)}s</p>
             </div>
           </div>
         </div>
@@ -316,11 +316,11 @@ function ControlsPanel({
       <div className="bg-card rounded-lg p-4 border border-border mb-6">
         <div className="flex items-center gap-2 mb-3">
           <Sparkles className="w-4 h-4 text-accent" />
-          <span className="text-sm font-semibold text-accent uppercase tracking-wider">
+          <span className="font-display text-sm font-semibold text-accent uppercase tracking-wider">
             Propagator Insight
           </span>
         </div>
-        <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+        <p className="font-prose text-sm text-muted-foreground leading-relaxed mb-4">
           {activeScore
             ? `Analysing ${activeScore.key_signature ?? "key"} — ${activeScore.num_measures ?? "?"} measures loaded.`
             : "Load a piece from the Library to see contextual insights."
@@ -536,15 +536,15 @@ export default function BachWorkbench() {
               style={{ filter: "brightness(1.2) contrast(1.1) drop-shadow(0 0 8px rgba(168, 130, 255, 0.6))" }} />
           </div>
           <div>
-            <h1 className="font-serif text-lg font-semibold tracking-tight">Bach Propagation</h1>
-            <p className="text-xs text-muted-foreground">Workbench v2.4</p>
+            <h1 className="font-display text-lg font-semibold tracking-tight">Bach Propagation</h1>
+            <p className="text-xs text-muted-foreground">Workbench <span className="font-mono">v2.4</span></p>
           </div>
         </div>
 
         <nav className="flex-1 px-3 py-4">
           {navItems.map((item) => (
             <button key={item.name} onClick={() => setActiveNav(item.name)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 transition-colors font-serif ${
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 transition-colors ${
                 activeNav === item.name
                   ? "bg-sidebar-accent text-sidebar-accent-foreground"
                   : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
@@ -619,7 +619,7 @@ export default function BachWorkbench() {
 
           <div className="flex-1" />
 
-          <h2 className="font-mono text-xs tracking-widest text-muted-foreground truncate max-w-xs">
+          <h2 className="font-display text-xs tracking-widest text-muted-foreground truncate max-w-xs">
             {getHeaderTitle()}
           </h2>
 
@@ -664,12 +664,12 @@ export default function BachWorkbench() {
               </span>
             </span>
             {activeScore?.num_measures && (
-              <span>MEASURES: {activeScore.num_measures}</span>
+              <span>MEASURES: <span className="font-mono">{activeScore.num_measures}</span></span>
             )}
           </div>
           <div className="flex items-center gap-4">
-            <span>LATENCY: 14MS</span>
-            <span className="text-primary font-semibold">PROPAGATOR V1.0</span>
+            <span>LATENCY: <span className="font-mono">14MS</span></span>
+            <span className="text-primary font-semibold">PROPAGATOR <span className="font-mono">V1.0</span></span>
           </div>
         </footer>
       </main>
@@ -681,7 +681,7 @@ export default function BachWorkbench() {
         <div className="p-4 pb-0 shrink-0">
           <div className="flex items-center gap-2 mb-4">
             <Sparkles className={`w-5 h-5 ${aiActive ? "text-accent animate-pulse" : "text-primary"}`} />
-            <h2 className="font-serif text-lg font-semibold">AI Control Panel</h2>
+            <h2 className="text-lg font-semibold">AI Control Panel</h2>
           </div>
 
           {/* Segment control */}

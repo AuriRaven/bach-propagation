@@ -160,6 +160,12 @@ class TestPrintHealth:
 class TestRunPipelineStageRouting:
     """Verify that the orchestrator calls the correct stage functions."""
 
+    @pytest.fixture(autouse=True)
+    def _env(self, monkeypatch):
+        monkeypatch.setenv("SUPABASE_URL", "https://test.supabase.co")
+        monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "test-service-role-key")
+        monkeypatch.setenv("OPENAI_API_KEY", "test-openai-key")
+
     def _run(self, stage=None, execute=False, collection=None, limit=None):
         with (
             patch("scripts.baroque_corpus_etl.load.load_corpus.create_client") as mock_create,
@@ -255,6 +261,12 @@ class TestRunPipelineStageRouting:
 # =============================================================================
 
 class TestRunPipelineFailureHandling:
+    @pytest.fixture(autouse=True)
+    def _env(self, monkeypatch):
+        monkeypatch.setenv("SUPABASE_URL", "https://test.supabase.co")
+        monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "test-service-role-key")
+        monkeypatch.setenv("OPENAI_API_KEY", "test-openai-key")
+
     def test_exits_1_when_failed_rows_remain(self):
         with (
             patch("scripts.baroque_corpus_etl.load.load_corpus.create_client"),

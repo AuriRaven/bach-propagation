@@ -200,7 +200,7 @@ function CopilotPanel({ chat, onPlayVersion, onRevert }: {
 // ─── Controls panel ───────────────────────────────────────────────────────────
 
 interface ControlsPanelProps {
-  activeScore:    ReturnType<typeof useAppState>["activeScore"]
+  activeScore:    CorpusFile | null
   // Key controls (split into root + mode)
   keyRoot:        string;       onKeyRootChange:      (v: string) => void
   keyMode:        "major" | "minor"; onKeyModeChange: (v: "major" | "minor") => void

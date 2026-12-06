@@ -41,9 +41,6 @@ from tqdm import tqdm
 
 load_dotenv()  # reads backend/.env
 
-SUPABASE_URL: str = os.environ["SUPABASE_URL"]
-SUPABASE_KEY: str = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
-
 BUCKET_NAME: str = "baroque-corpus"
 
 # Root of the Silver layer, relative to the backend/ project root.
@@ -214,6 +211,8 @@ def upload_file_atomic(
     abs_path: Path,
     silver_path: str,
     execute: bool = False,
+    *,
+    supabase_url: str,
 ) -> dict | None:
     """Upload one file to Storage and insert its corpus_files row atomically.
 
@@ -266,7 +265,7 @@ def upload_file_atomic(
 
     # Build the storage URL (private bucket → use path; UI will generate signed URLs)
     storage_url = (
-        f"{SUPABASE_URL}/storage/v1/object/{BUCKET_NAME}/{storage_object_path}"
+        f"{supabase_url}/storage/v1/object/{BUCKET_NAME}/{storage_object_path}"
     )
 
     # ── Step 2: Insert corpus_files row ─────────────────────────────────────
@@ -331,7 +330,13 @@ def run_upload(
         filter_collection: Upload only this collection if specified.
         limit: Stop after this many files (for smoke testing).
     """
-    client: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+    supabase_url = os.environ.get("SUPABASE_URL")
+    if not supabase_url:
+        sys.exit("Error: SUPABASE_URL environment variable is required")
+    supabase_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
+    if not supabase_key:
+        sys.exit("Error: SUPABASE_SERVICE_ROLE_KEY environment variable is required")
+    client: Client = create_client(supabase_url, supabase_key)
 
     mode_label = "EXECUTE" if execute else "DRY RUN"
     log.info("=" * 60)
@@ -378,7 +383,7 @@ def run_upload(
             continue
 
         try:
-            upload_file_atomic(client, abs_path, silver_path, execute=True)
+            upload_file_atomic(client, abs_path, silver_path, execute=True, supabase_url=supabase_url)
             stats["uploaded"] += 1
             time.sleep(UPLOAD_DELAY_SECONDS)
         except Exception as exc:

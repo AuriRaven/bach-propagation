@@ -185,9 +185,8 @@ export function useMidiPlayer() {
     if (loadedUrlRef.current === activeScore.signed_url) return
 
     // Check file format — skip non-MIDI files
-    const score = activeScore as Record<string, unknown>
-    const format = (score.file_format as string | undefined)
-      ?? (score.storage_object_path as string | undefined)?.split(".").pop()?.toLowerCase()
+    const format = activeScore.file_format
+      ?? activeScore.storage_object_path.split(".").pop()?.toLowerCase()
     if (format && !["mid", "midi"].includes(format)) {
       console.info(`[useMidiPlayer] Skipping MIDI load for .${format} file — audio not available`)
       return

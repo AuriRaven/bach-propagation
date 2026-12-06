@@ -169,6 +169,7 @@ class TestUploadFileAtomicDryRun:
             abs_path=f,
             silver_path="bach/chorales/test.krn",
             execute=False,
+            supabase_url="https://test.supabase.co",
         )
         assert result is None
 
@@ -182,6 +183,7 @@ class TestUploadFileAtomicDryRun:
             abs_path=f,
             silver_path="bach/chorales/test.krn",
             execute=False,
+            supabase_url="https://test.supabase.co",
         )
         mock_client.storage.from_.assert_not_called()
         mock_client.table.assert_not_called()
@@ -213,6 +215,7 @@ class TestUploadFileAtomicRollback:
                 abs_path=f,
                 silver_path="bach/chorales/test.mid",
                 execute=True,
+                supabase_url="https://test.supabase.co",
             )
 
         # Verify rollback was attempted

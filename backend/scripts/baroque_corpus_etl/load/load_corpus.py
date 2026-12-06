@@ -64,9 +64,6 @@ from scripts.baroque_corpus_etl.load.generate_embeddings import (
 
 load_dotenv()
 
-SUPABASE_URL: str = os.environ["SUPABASE_URL"]
-SUPABASE_KEY: str = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
-
 STAGES = ("upload", "metadata", "embed")
 
 # ---------------------------------------------------------------------------
@@ -159,7 +156,13 @@ def run_pipeline(
         limit: Stop each stage after this many files.
         silver_root: Path to data/silver/ directory.
     """
-    client = create_client(SUPABASE_URL, SUPABASE_KEY)
+    supabase_url = os.environ.get("SUPABASE_URL")
+    if not supabase_url:
+        sys.exit("Error: SUPABASE_URL environment variable is required")
+    supabase_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
+    if not supabase_key:
+        sys.exit("Error: SUPABASE_SERVICE_ROLE_KEY environment variable is required")
+    client = create_client(supabase_url, supabase_key)
     mode_label = "EXECUTE" if execute else "DRY RUN"
 
     log.info("=" * 60)

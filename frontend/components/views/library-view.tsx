@@ -71,7 +71,7 @@ function StatsCards({ stats, analytics }: {
           <div className="flex items-start justify-between">
             <div>
               <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">{c.title}</p>
-              <p className="text-3xl font-serif font-bold text-primary">{c.value}</p>
+              <p className="text-3xl font-mono font-bold text-primary">{c.value}</p>
               <p className="text-xs text-muted-foreground mt-1">{c.subtitle}</p>
             </div>
             <div className="p-2 rounded-lg bg-primary/10"><c.icon className="w-5 h-5 text-primary" /></div>
@@ -147,7 +147,7 @@ function CorpusCharts({ analytics, scatterData }: {
         {/* Collection distribution */}
         <div className="bg-card rounded-xl p-6 border border-border"
           style={{ boxShadow: GLOW, backdropFilter: "blur(10px)" }}>
-          <h3 className="font-serif text-lg font-semibold mb-1">Collection Distribution</h3>
+          <h3 className="font-display text-lg font-semibold mb-1">Collection Distribution</h3>
           <p className="text-xs text-muted-foreground mb-4">Corpus composition by collection</p>
           <div className="flex items-center gap-6">
             <div className="w-44 h-44 min-w-[176px]">
@@ -175,7 +175,7 @@ function CorpusCharts({ analytics, scatterData }: {
         {/* Key mode distribution */}
         <div className="bg-card rounded-xl p-6 border border-border"
           style={{ boxShadow: GLOW, backdropFilter: "blur(10px)" }}>
-          <h3 className="font-serif text-lg font-semibold mb-1">Key Mode Distribution</h3>
+          <h3 className="font-display text-lg font-semibold mb-1">Key Mode Distribution</h3>
           <p className="text-xs text-muted-foreground mb-4">Major vs minor across the corpus</p>
           <div className="flex items-center gap-6">
             <div className="w-44 h-44 min-w-[176px]">
@@ -205,7 +205,7 @@ function CorpusCharts({ analytics, scatterData }: {
       {/* Row 2: Stylistic density scatter — real data */}
       <div className="bg-card rounded-xl p-6 border border-border"
         style={{ boxShadow: GLOW, backdropFilter: "blur(10px)" }}>
-        <h3 className="font-serif text-lg font-semibold mb-1">Stylistic Density</h3>
+        <h3 className="font-display text-lg font-semibold mb-1">Stylistic Density</h3>
         <p className="text-xs text-muted-foreground mb-4">
           Measures vs Duration — each dot is a piece, coloured by collection
         </p>
@@ -250,7 +250,7 @@ function CorpusCharts({ analytics, scatterData }: {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-card rounded-xl p-6 border border-border"
           style={{ boxShadow: GLOW, backdropFilter: "blur(10px)" }}>
-          <h3 className="font-serif text-lg font-semibold mb-1">Duration Distribution</h3>
+          <h3 className="font-display text-lg font-semibold mb-1">Duration Distribution</h3>
           <p className="text-xs text-muted-foreground mb-4">Piece lengths across the corpus</p>
           <div className="h-44">
             <ResponsiveContainer width="100%" height="100%">
@@ -271,7 +271,7 @@ function CorpusCharts({ analytics, scatterData }: {
 
         <div className="bg-card rounded-xl p-6 border border-border"
           style={{ boxShadow: GLOW, backdropFilter: "blur(10px)" }}>
-          <h3 className="font-serif text-lg font-semibold mb-1">Voice Count Distribution</h3>
+          <h3 className="font-display text-lg font-semibold mb-1">Voice Count Distribution</h3>
           <p className="text-xs text-muted-foreground mb-4">Number of voices per piece</p>
           <div className="h-44">
             <ResponsiveContainer width="100%" height="100%">
@@ -462,7 +462,7 @@ export function LibraryView() {
                   <Loader2 className="w-5 h-5 animate-spin mx-auto text-muted-foreground" />
                 </td></tr>
               ) : files.length === 0 ? (
-                <tr><td colSpan={7} className="text-center py-12 text-muted-foreground font-serif italic">
+                <tr><td colSpan={7} className="text-center py-12 text-muted-foreground font-prose italic">
                   No compositions found
                 </td></tr>
               ) : (
@@ -477,7 +477,7 @@ export function LibraryView() {
         {/* Pagination */}
         {!debouncedQuery && totalPages > 1 && (
           <div className="p-4 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
-            <span>{(page-1)*PAGE_SIZE+1}–{Math.min(page*PAGE_SIZE, total)} of {total}</span>
+            <span className="font-mono">{(page-1)*PAGE_SIZE+1}–{Math.min(page*PAGE_SIZE, total)} of {total}</span>
             <div className="flex gap-2">
               <Button variant="outline" size="sm" disabled={page===1}
                 onClick={() => setPage((p) => p-1)}>
@@ -492,8 +492,8 @@ export function LibraryView() {
         )}
       </div>
 
-      <div className="flex justify-between text-sm text-muted-foreground font-serif italic px-2">
-        <span>Bach Propagation Engine v2.0</span>
+      <div className="flex justify-between text-sm text-muted-foreground px-2">
+        <span>Bach Propagation Engine <span className="font-mono">v2.0</span></span>
         <span>Baroque Corpus Explorer</span>
       </div>
     </div>
@@ -527,7 +527,7 @@ function CorpusRow({ file, onLoad }: { file: CorpusFile; onLoad: (id: string) =>
   return (
     <tr className="border-b border-border/50 hover:bg-primary/5 transition-colors group">
       <td className="p-4">
-        <span className="font-serif font-medium">{getDisplayName(file)}</span>
+        <span className="font-display font-medium">{getDisplayName(file)}</span>
       </td>
       <td className="p-4">
         <span className="text-sm text-muted-foreground font-mono">{file.bwv ?? "—"}</span>
@@ -541,7 +541,7 @@ function CorpusRow({ file, onLoad }: { file: CorpusFile; onLoad: (id: string) =>
         <span className="text-sm text-muted-foreground">{file.key_signature ?? "—"}</span>
       </td>
       <td className="p-4">
-        <span className="text-sm text-muted-foreground">{file.num_measures ?? "—"}</span>
+        <span className="text-sm text-muted-foreground font-mono">{file.num_measures ?? "—"}</span>
       </td>
       <td className="p-4">
         <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${

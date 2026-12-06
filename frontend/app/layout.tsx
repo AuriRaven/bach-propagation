@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Crimson_Pro, Source_Serif_4 } from 'next/font/google'
+import { Crimson_Pro, Geist, Geist_Mono, Source_Serif_4 } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 
@@ -12,6 +12,18 @@ const crimsonPro = Crimson_Pro({
 const sourceSerif = Source_Serif_4({ 
   subsets: ["latin"],
   variable: '--font-serif-body',
+  weight: ['400', '500', '600'],
+});
+
+const geistSans = Geist({
+  subsets: ["latin"],
+  variable: '--font-geist-sans',
+  weight: ['400', '500', '600'],
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: '--font-geist-mono',
   weight: ['400', '500', '600'],
 });
 
@@ -32,7 +44,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className={`${crimsonPro.variable} ${sourceSerif.variable} font-serif antialiased`}>
+      <body className={`${crimsonPro.variable} ${sourceSerif.variable} ${geistSans.variable} ${geistMono.variable} font-chrome antialiased`}>
         {children}
         <Analytics />
       </body>

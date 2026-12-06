@@ -58,10 +58,6 @@ except ImportError:
 
 load_dotenv()
 
-SUPABASE_URL: str = os.environ["SUPABASE_URL"]
-SUPABASE_KEY: str = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
-OPENAI_API_KEY: str = os.environ["OPENAI_API_KEY"]
-
 EMBEDDING_MODEL: str = "text-embedding-3-small"
 EMBEDDING_DIMS: int = 1536
 
@@ -289,8 +285,17 @@ def run_embedding(
         log.error("openai package not installed. Run: uv add openai")
         sys.exit(1)
 
-    db: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
-    oai = OpenAI(api_key=OPENAI_API_KEY)
+    supabase_url = os.environ.get("SUPABASE_URL")
+    if not supabase_url:
+        sys.exit("Error: SUPABASE_URL environment variable is required")
+    supabase_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
+    if not supabase_key:
+        sys.exit("Error: SUPABASE_SERVICE_ROLE_KEY environment variable is required")
+    openai_api_key = os.environ.get("OPENAI_API_KEY")
+    if not openai_api_key:
+        sys.exit("Error: OPENAI_API_KEY environment variable is required")
+    db: Client = create_client(supabase_url, supabase_key)
+    oai = OpenAI(api_key=openai_api_key)
     embed = _make_embed_fn(oai)
 
     mode_label = "EXECUTE" if execute else "DRY RUN"

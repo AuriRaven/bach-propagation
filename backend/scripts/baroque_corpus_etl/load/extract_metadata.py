@@ -35,9 +35,6 @@ except ImportError:
 
 load_dotenv()
 
-SUPABASE_URL: str = os.environ["SUPABASE_URL"]
-SUPABASE_KEY: str = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
-
 SILVER_ROOT: Path = Path("data/silver")
 
 # Minimum music21 key-detection correlation to trust the result.
@@ -310,7 +307,13 @@ def run_extraction(silver_root: Path, execute: bool, filter_collection: str | No
     if not MUSIC21_AVAILABLE:
         log.error("music21 is not installed."); sys.exit(1)
 
-    client: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+    supabase_url = os.environ.get("SUPABASE_URL")
+    if not supabase_url:
+        sys.exit("Error: SUPABASE_URL environment variable is required")
+    supabase_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
+    if not supabase_key:
+        sys.exit("Error: SUPABASE_SERVICE_ROLE_KEY environment variable is required")
+    client: Client = create_client(supabase_url, supabase_key)
     rows = _fetch_target_rows(client, filter_collection, limit)
     log.info(f"Files to process: {len(rows)}")
 

@@ -2,10 +2,8 @@
 
 import { useState, useRef, useEffect, useCallback } from "react"
 import {
-  Play, Pause, Square, Undo2, Redo2,
   Library, FilePlus, BarChart3, Settings,
   RefreshCw, Sparkles, Loader2,
-  MessageSquare, SlidersHorizontal,
   Send, Trash2,
 } from "lucide-react"
 import { Slider }  from "@/components/ui/slider"
@@ -20,6 +18,10 @@ import { AnalysisView }    from "@/components/views/analysis-view"
 import { LibraryView }     from "@/components/views/library-view"
 import { SettingsView }    from "@/components/views/settings-view"
 import { ChatMessage }     from "@/components/chat-message"
+import { TopBar }          from "@/components/workbench/top-bar"
+import { Dock }            from "@/components/workbench/dock"
+import { StageHeader }     from "@/components/workbench/stage-header"
+import { InspectorPanel, type PanelTab } from "@/components/workbench/inspector-panel"
 
 import { useAppState, type VexFlowPayload, type CorpusFile } from "@/lib/app-state"
 import { useMidiPlayer } from "@/hooks/use-midi-player"
@@ -28,7 +30,6 @@ import { useGeneration } from "@/hooks/use-generation"
 import { api, type GenerationResponse } from "@/lib/api-client"
 
 type ViewType    = "Library" | "New Composition" | "Analysis" | "Settings"
-type PanelTab    = "copilot" | "controls"
 
 // ─── Slider → API mappers ─────────────────────────────────────────────────────
 
@@ -63,40 +64,6 @@ function WorkbenchLoadingOverlay() {
           Loading Score…
         </p>
       </div>
-    </div>
-  )
-}
-
-// ─── Progress scrubber ────────────────────────────────────────────────────────
-
-function ProgressScrubber({
-  position, duration, onSeek, disabled,
-}: {
-  position: number; duration: number
-  onSeek: (beat: number) => void; disabled: boolean
-}) {
-  const pct = duration > 0 ? Math.min((position / duration) * 100, 100) : 0
-  const fmt = (s: number) => {
-    const n = Math.round(s)
-    return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`
-  }
-
-  return (
-    <div className="flex items-center gap-2 flex-1 max-w-xs">
-      <span className="text-xs text-muted-foreground font-mono w-8 text-right tabular-nums">
-        {fmt(position * 0.5)}
-      </span>
-      <div className="flex-1 relative h-1.5 bg-muted rounded-full overflow-hidden">
-        <div className="absolute left-0 top-0 h-full bg-primary rounded-full transition-none"
-          style={{ width: `${pct}%` }} />
-        <input type="range" min={0} max={Math.max(duration, 1)} step={0.25}
-          value={position} disabled={disabled}
-          onChange={(e) => onSeek(parseFloat(e.target.value))}
-          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-default" />
-      </div>
-      <span className="text-xs text-muted-foreground font-mono w-8 tabular-nums">
-        {fmt(duration * 0.5)}
-      </span>
     </div>
   )
 }
@@ -480,14 +447,19 @@ export default function BachWorkbench() {
     { name: "Settings"        as const, icon: Settings   },
   ]
 
-  const getHeaderTitle = () => {
+  const getPieceName = (): string | null => {
     if (activeNav === "New Composition" && activeScore) {
-      const name = activeScore.movement_name?.trim()
+      return activeScore.movement_name?.trim()
         || (activeScore.bwv ? `BWV ${activeScore.bwv}` : null)
         || activeScore.collection?.replace(/_/g, " ")
-        || "UNTITLED"
-      return name.toUpperCase()
+        || "Untitled"
     }
+    return null
+  }
+
+  const getHeaderTitle = () => {
+    const piece = getPieceName()
+    if (piece) return piece.toUpperCase()
     switch (activeNav) {
       case "New Composition": return "NEW COMPOSITION"
       case "Analysis":        return "HARMONIC ANALYSIS"
@@ -515,202 +487,38 @@ export default function BachWorkbench() {
   const isInComposition = activeNav === "New Composition"
   const hasScore        = !!activeScore
 
-  // Synth status label
-  const synthStatus = playbackState === "playing"
-    ? "PLAYING"
-    : playbackState === "paused"
-    ? "PAUSED"
-    : "READY"
-
   return (
-    <div className="flex h-screen bg-background text-foreground">
+    <div className="flex flex-col gap-4 h-screen p-4 bg-background text-foreground">
       {isLoadingWorkbench && <WorkbenchLoadingOverlay />}
 
-      {/* ── Sidebar ──────────────────────────────────────────────────────── */}
-      <aside className="w-64 bg-sidebar border-r border-sidebar-border flex flex-col">
-        <div className="p-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden"
-            style={{ border: "1px solid rgba(167, 139, 250, 0.2)" }}>
-            <img src="/logo-motif-ai.png" alt="Bach Propagation Logo"
-              className="w-10 h-10 object-contain"
-              style={{ filter: "brightness(1.2) contrast(1.1) drop-shadow(0 0 8px rgba(168, 130, 255, 0.6))" }} />
+      <TopBar
+        playbackState={playbackState}
+        playbackPosition={playbackPosition}
+        durationBeats={durationBeats}
+        isInComposition={isInComposition}
+        hasScore={hasScore}
+        numMeasures={activeScore?.num_measures}
+        aiActive={aiActive}
+        isGenerating={gen.isGenerating}
+        isThinking={isThinking}
+        onPlayPause={handlePlayPause}
+        onStop={() => void stop()}
+        onSeek={(b) => void seekTo(b)}
+      />
+
+      <div className="flex flex-1 min-h-0 gap-4">
+        <Dock items={navItems} active={activeNav} onSelect={setActiveNav} />
+
+        {/* ── Stage ────────────────────────────────────────────────────── */}
+        <main className="flex-1 min-w-0 flex flex-col p-6 rounded-stage bg-card border border-border">
+          <StageHeader kicker={getHeaderTitle()} title={getPieceName() ?? activeNav} />
+          <div className="flex-1 min-h-0 overflow-auto">
+            {renderMainContent()}
           </div>
-          <div>
-            <h1 className="font-display text-lg font-semibold tracking-tight">Bach Propagation</h1>
-            <p className="text-xs text-muted-foreground">Workbench <span className="font-mono">v2.4</span></p>
-          </div>
-        </div>
+        </main>
 
-        <nav className="flex-1 px-3 py-4">
-          {navItems.map((item) => (
-            <button key={item.name} onClick={() => setActiveNav(item.name)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg mb-1 transition-colors ${
-                activeNav === item.name
-                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                  : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
-              }`}>
-              <item.icon className="w-5 h-5" />
-              <span>{item.name}</span>
-            </button>
-          ))}
-        </nav>
-
-        <div className="p-4">
-          <div className="bg-card rounded-lg p-4 border border-border">
-            <div className="h-16 mb-3 relative">
-              <svg className="w-full h-full" viewBox="0 0 200 60">
-                <path d="M0,30 Q20,10 40,30 T80,30 T120,30 T160,30 T200,30"
-                  fill="none" stroke="currentColor" strokeWidth="2" className="text-primary/40" />
-                <path d="M0,30 Q25,45 50,30 T100,30 T150,30"
-                  fill="none" stroke="currentColor" strokeWidth="2" className="text-accent/60" />
-              </svg>
-            </div>
-            <p className="text-xs text-accent uppercase tracking-wider font-semibold text-center">
-              Neural Engine
-            </p>
-            <div className="mt-2 h-1.5 bg-muted rounded-full overflow-hidden flex">
-              <div className="h-full bg-primary w-1/3 rounded-full" />
-              <div className="h-full bg-accent/60 w-1/4 rounded-full ml-0.5" />
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      {/* ── Main Content ─────────────────────────────────────────────────── */}
-      <main className="flex-1 flex flex-col min-w-0">
-        {/* Toolbar */}
-        <header className="h-14 border-b border-border flex items-center gap-3 px-4 shrink-0">
-          <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon"
-              className="text-muted-foreground hover:text-foreground"
-              onClick={handlePlayPause}
-              disabled={!isInComposition || !hasScore}
-              title={playbackState === "playing" ? "Pause" : "Play"}>
-              {playbackState === "playing"
-                ? <Pause className="w-4 h-4" />
-                : <Play  className="w-4 h-4" />}
-            </Button>
-            <Button variant="ghost" size="icon"
-              className="text-muted-foreground hover:text-foreground"
-              onClick={() => void stop()}
-              disabled={!isInComposition || playbackState === "stopped"}
-              title="Stop">
-              <Square className="w-4 h-4" />
-            </Button>
-          </div>
-
-          {isInComposition && hasScore && (
-            <ProgressScrubber
-              position={playbackPosition}
-              duration={durationBeats}
-              onSeek={(b) => void seekTo(b)}
-              disabled={playbackState === "stopped" && durationBeats === 0}
-            />
-          )}
-
-          <div className="w-px h-6 bg-border mx-1" />
-
-          <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground">
-            <Undo2 className="w-4 h-4" />
-          </Button>
-          <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground">
-            <Redo2 className="w-4 h-4" />
-          </Button>
-
-          <div className="flex-1" />
-
-          <h2 className="font-mono text-xs tracking-widest text-muted-foreground truncate max-w-xs">
-            {getHeaderTitle()}
-          </h2>
-
-          {/* AI ASSISTED badge — pulses when AI is thinking or generating */}
-          <span className={`flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold shrink-0 transition-colors ${
-            aiActive
-              ? "border-accent text-accent bg-accent/10"
-              : "border-primary text-primary"
-          }`}>
-            {aiActive && (
-              <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-            )}
-            {gen.isGenerating
-              ? "GENERATING…"
-              : isThinking
-              ? "AI THINKING…"
-              : "AI ASSISTED"}
-          </span>
-        </header>
-
-        {/* Content */}
-        <div className="flex-1 p-6 overflow-auto">
-          {renderMainContent()}
-        </div>
-
-        {/* Status bar */}
-        <footer className="h-8 border-t border-border flex items-center justify-between px-4 text-xs text-muted-foreground shrink-0">
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-2">
-              <span className={`w-2 h-2 rounded-full ${
-                playbackState === "playing"
-                  ? "bg-accent animate-pulse"
-                  : playbackState === "paused"
-                  ? "bg-primary"
-                  : "bg-muted-foreground"
-              }`} />
-              SYNTH:{" "}
-              <span className={`font-semibold ${
-                playbackState === "playing" ? "text-accent" : "text-muted-foreground"
-              }`}>
-                {synthStatus}
-              </span>
-            </span>
-            {activeScore?.num_measures && (
-              <span>MEASURES: <span className="font-mono">{activeScore.num_measures}</span></span>
-            )}
-          </div>
-          <div className="flex items-center gap-4">
-            <span>LATENCY: <span className="font-mono">14MS</span></span>
-            <span className="text-primary font-semibold">PROPAGATOR <span className="font-mono">V1.0</span></span>
-          </div>
-        </footer>
-      </main>
-
-      {/* ── Right Panel ──────────────────────────────────────────────────── */}
-      <aside className="w-80 border-l border-border bg-background flex flex-col">
-
-        {/* Panel header + tab switcher */}
-        <div className="p-4 pb-0 shrink-0">
-          <div className="flex items-center gap-2 mb-4">
-            <Sparkles className={`w-5 h-5 ${aiActive ? "text-accent animate-pulse" : "text-primary"}`} />
-            <h2 className="text-lg font-semibold">AI Control Panel</h2>
-          </div>
-
-          {/* Segment control */}
-          <div className="flex rounded-lg border border-border bg-card p-0.5 mb-4">
-            <button
-              onClick={() => setPanelTab("copilot")}
-              className={`flex-1 flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors ${
-                panelTab === "copilot"
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}>
-              <MessageSquare className="w-3.5 h-3.5" />
-              Copilot
-            </button>
-            <button
-              onClick={() => setPanelTab("controls")}
-              className={`flex-1 flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors ${
-                panelTab === "controls"
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}>
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              Controls
-            </button>
-          </div>
-        </div>
-
-        {/* Panel content */}
-        <div className="flex-1 min-h-0 px-4 pb-4 flex flex-col">
+        {/* ── Inspector ────────────────────────────────────────────────── */}
+        <InspectorPanel tab={panelTab} onTabChange={setPanelTab} aiActive={aiActive}>
           {panelTab === "copilot"
             ? <CopilotPanel chat={chat}
                 onPlayVersion={handlePlayVersion}
@@ -729,8 +537,8 @@ export default function BachWorkbench() {
                 onRegenerate={handleRegenerate}
               />
           }
-        </div>
-      </aside>
+        </InspectorPanel>
+      </div>
     </div>
   )
 }

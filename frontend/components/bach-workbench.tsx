@@ -458,6 +458,14 @@ export default function BachWorkbench() {
   }
 
   const getHeaderTitle = () => {
+    if (activeNav === "New Composition" && activeScore) {
+      const parts = [
+        activeScore.bwv ? `BWV ${activeScore.bwv}` : null,
+        activeScore.key_signature,
+        activeScore.time_signature,
+      ].filter(Boolean)
+      if (parts.length > 0) return parts.join(" · ").toUpperCase()
+    }
     const piece = getPieceName()
     if (piece) return piece.toUpperCase()
     switch (activeNav) {

@@ -68,6 +68,8 @@ interface AppState {
   playbackPosition: number      // absolute quarter-beat position
   isLoadingWorkbench: boolean
   aiContext: "library" | "analysis" | null
+  /** 1-based measure selected in the piano roll, or null */
+  selectedMeasure: number | null
 
   setActiveNav: (nav: ActiveNav) => void
   setActiveScore: (score: CorpusFile | null) => void
@@ -76,6 +78,7 @@ interface AppState {
   setPlaybackPosition: (beat: number) => void
   setIsLoadingWorkbench: (v: boolean) => void
   setAiContext: (ctx: "library" | "analysis" | null) => void
+  setSelectedMeasure: (measure: number | null) => void
 
   /** Resets score + notation + playback atomically (e.g. on nav away) */
   clearWorkbench: () => void
@@ -91,18 +94,20 @@ export const useAppState = create<AppState>()(
       playbackPosition: 0,
       isLoadingWorkbench: false,
       aiContext: null,
+      selectedMeasure: null,
 
       setActiveNav: (nav) => set({ activeNav: nav }, false, "setActiveNav"),
-      setActiveScore: (score) => set({ activeScore: score }, false, "setActiveScore"),
+      setActiveScore: (score) => set({ activeScore: score, selectedMeasure: null }, false, "setActiveScore"),
       setNotationData: (data) => set({ notationData: data }, false, "setNotationData"),
       setPlaybackState: (state) => set({ playbackState: state }, false, "setPlaybackState"),
       setPlaybackPosition: (beat) => set({ playbackPosition: beat }, false, "setPlaybackPosition"),
       setIsLoadingWorkbench: (v) => set({ isLoadingWorkbench: v }, false, "setIsLoadingWorkbench"),
       setAiContext: (ctx) => set({ aiContext: ctx }, false, "setAiContext"),
+      setSelectedMeasure: (measure) => set({ selectedMeasure: measure }, false, "setSelectedMeasure"),
 
       clearWorkbench: () =>
         set(
-          { activeScore: null, notationData: null, playbackState: "stopped", playbackPosition: 0 },
+          { activeScore: null, notationData: null, playbackState: "stopped", playbackPosition: 0, selectedMeasure: null },
           false,
           "clearWorkbench",
         ),
